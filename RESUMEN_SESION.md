@@ -3,7 +3,7 @@
 **Fecha:** 2026-06-30
 **Modo:** ejecución autónoma nocturna por agente Claude Code
 **Branch:** `main`
-**Commits creados:** 5
+**Commits creados:** 8 (incluyendo hardening, tipos generados, pg_cron y fixes de build)
 
 ## 1. Lo que quedó hecho
 
@@ -49,11 +49,12 @@
 ## 2. Pendiente (no se hizo esta sesión)
 
 ### Bloqueantes para correr la app
-1. **`npm install`** — el `package.json` está listo pero las dependencias no se instalaron en esta sesión.
-2. **`SUPABASE_SERVICE_ROLE_KEY`** — pegar en `.env.local` desde Supabase → Settings → API. Sin esto, la creación de empleados desde el panel admin fallará con mensaje explícito.
-3. **`RESEND_API_KEY`** — guardar en Supabase → Functions → Secrets. Sin esto, los correos quedarán como `fallido` con motivo `missing_resend_api_key` (no bloquea las citas).
-4. **Programar `notif-cita`** — actualmente solo se invoca manualmente. Configurar `pg_cron` o un Supabase Scheduled Function que la dispare cada 5 min.
-5. **Crear el primer usuario admin** — al registrarse por `/registro` el rol default es `paciente`. Para tener un admin: registrar un usuario, luego desde el dashboard de Supabase ejecutar `update public.profiles set rol='admin' where id='<uuid>'`.
+1. ~~**`npm install`**~~ — Ya ejecutado. `package-lock.json` commiteado.
+2. ~~**Build Next.js**~~ — Ya ejecutado: `npm run build` PASS (12 rutas).
+3. **`SUPABASE_SERVICE_ROLE_KEY`** — pegar en `.env.local` desde Supabase → Settings → API. Sin esto, la creación de empleados desde el panel admin fallará con mensaje explícito.
+4. **`RESEND_API_KEY`** — guardar en Supabase → Functions → Secrets. Sin esto, los correos quedarán como `fallido` con motivo `missing_resend_api_key` (no bloquea las citas).
+5. ~~**Programar `notif-cita`**~~ — Job `notif_cita_5min` configurado vía `pg_cron + pg_net` (migración 0009). Llama a la Edge Function cada 5 minutos.
+6. **Crear el primer usuario admin** — al registrarse por `/registro` el rol default es `paciente`. Para tener un admin: registrar un usuario, luego desde el dashboard de Supabase ejecutar `update public.profiles set rol='admin' where id='<uuid>'`.
 
 ### Fase 2 (planificado, fuera de scope nocturno)
 - Pagos (Stripe / Wompi / PayU)
@@ -80,26 +81,30 @@
 ## 4. Cómo continuar mañana
 
 ```powershell
-# 1. Instalar dependencias
-npm install
-
-# 2. Pegar SUPABASE_SERVICE_ROLE_KEY en .env.local
+# 1. Pegar SUPABASE_SERVICE_ROLE_KEY en .env.local
 #    (Dashboard → Settings → API → service_role)
 
-# 3. Levantar el dev server
+# 2. Levantar el dev server
 npm run dev
 
-# 4. Crear un usuario admin
+# 3. Crear un usuario admin
 #    Registro en http://localhost:3000/registro
 #    Después, en el SQL editor de Supabase:
 #      update public.profiles set rol='admin' where id='<uuid-del-usuario>';
 
-# 5. Crear el primer empleado desde /panel-admin/empleados
+# 4. Crear el primer empleado desde /panel-admin/empleados
 
-# 6. (Opcional) correr tests anti-traslape contra Supabase
+# 5. (Opcional) correr tests anti-traslape contra Supabase
 #    TEST_DATABASE_URL = la cadena de conexión "Direct" del dashboard
 #    npm test
+
+# 6. (Opcional) configurar Resend para correos reales
+#    Supabase → Edge Functions → notif-cita → Secrets:
+#      RESEND_API_KEY     = re_...
+#      RESEND_FROM_EMAIL  = "SonriCitas <citas@tudominio.com>"
 ```
+
+**Estado del build:** `npm run build` → 12 rutas dinámicas + middleware compiladas. Único warning: `@supabase/supabase-js` usa `process.version` en Edge Runtime (no crítico, sólo si planeas correr middleware en Edge en lugar de Node).
 
 ## 5. Stack en producción
 
