@@ -98,45 +98,41 @@ const horarioSchema = z.object({
   hora_fin: z.string().regex(/^\d{2}:\d{2}$/)
 });
 
-export async function agregarHorarioAction(formData: FormData) {
+export async function agregarHorarioAction(formData: FormData): Promise<void> {
   const guard = await assertAdmin();
-  if (!guard.ok) return { error: guard.error };
+  if (!guard.ok) return;
 
   const parsed = horarioSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: "Datos inválidos." };
+  if (!parsed.success) return;
 
   const supabase = createClient();
-  const { error } = await supabase.from("horarios_empleado").insert({
+  await supabase.from("horarios_empleado").insert({
     empleado_id: parsed.data.empleado_id,
     dia_semana: parsed.data.dia_semana,
     hora_inicio: parsed.data.hora_inicio + ":00",
     hora_fin: parsed.data.hora_fin + ":00"
   });
-  if (error) return { error: error.message };
 
   revalidatePath(`/panel-admin/empleados/${parsed.data.empleado_id}`);
-  return { ok: true };
 }
 
-export async function quitarHorarioAction(formData: FormData) {
+export async function quitarHorarioAction(formData: FormData): Promise<void> {
   const guard = await assertAdmin();
-  if (!guard.ok) return { error: guard.error };
+  if (!guard.ok) return;
 
   const horarioId = String(formData.get("horario_id") ?? "");
   const empleadoId = String(formData.get("empleado_id") ?? "");
-  if (!horarioId) return { error: "Horario inválido." };
+  if (!horarioId) return;
 
   const supabase = createClient();
-  const { error } = await supabase.from("horarios_empleado").delete().eq("id", horarioId);
-  if (error) return { error: error.message };
+  await supabase.from("horarios_empleado").delete().eq("id", horarioId);
 
   revalidatePath(`/panel-admin/empleados/${empleadoId}`);
-  return { ok: true };
 }
 
-export async function toggleServicioAction(formData: FormData) {
+export async function toggleServicioAction(formData: FormData): Promise<void> {
   const guard = await assertAdmin();
-  if (!guard.ok) return { error: guard.error };
+  if (!guard.ok) return;
 
   const empleadoId = String(formData.get("empleado_id") ?? "");
   const servicioId = String(formData.get("servicio_id") ?? "");
@@ -144,25 +140,20 @@ export async function toggleServicioAction(formData: FormData) {
 
   const supabase = createClient();
   if (activo) {
-    const { error } = await supabase
-      .from("servicios_empleado")
-      .insert({ empleado_id: empleadoId, servicio_id: servicioId });
-    if (error && !error.message.includes("duplicate")) return { error: error.message };
+    await supabase.from("servicios_empleado").insert({ empleado_id: empleadoId, servicio_id: servicioId });
   } else {
-    const { error } = await supabase
+    await supabase
       .from("servicios_empleado")
       .delete()
       .eq("empleado_id", empleadoId)
       .eq("servicio_id", servicioId);
-    if (error) return { error: error.message };
   }
   revalidatePath(`/panel-admin/empleados/${empleadoId}`);
-  return { ok: true };
 }
 
-export async function actualizarEmpleadoAction(formData: FormData) {
+export async function actualizarEmpleadoAction(formData: FormData): Promise<void> {
   const guard = await assertAdmin();
-  if (!guard.ok) return { error: guard.error };
+  if (!guard.ok) return;
 
   const id = String(formData.get("id") ?? "");
   const cargo = String(formData.get("cargo") ?? "");
@@ -171,7 +162,7 @@ export async function actualizarEmpleadoAction(formData: FormData) {
   const estado = String(formData.get("estado") ?? "activo");
 
   const supabase = createClient();
-  const { error } = await supabase
+  await supabase
     .from("empleados")
     .update({
       cargo,
@@ -180,9 +171,7 @@ export async function actualizarEmpleadoAction(formData: FormData) {
       estado
     })
     .eq("id", id);
-  if (error) return { error: error.message };
 
   revalidatePath(`/panel-admin/empleados/${id}`);
   revalidatePath(`/panel-admin/empleados`);
-  return { ok: true };
 }

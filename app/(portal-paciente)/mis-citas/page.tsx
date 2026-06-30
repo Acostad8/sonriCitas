@@ -35,8 +35,8 @@ export default async function MisCitasPage() {
     .order("fecha", { ascending: true })
     .order("hora_inicio", { ascending: true });
 
-  const proximas = (citas ?? []).filter((c) => c.fecha >= hoy);
-  const pasadas = (citas ?? []).filter((c) => c.fecha < hoy);
+  const proximas = ((citas ?? []) as any[]).filter((c) => c.fecha >= hoy);
+  const pasadas = ((citas ?? []) as any[]).filter((c) => c.fecha < hoy);
 
   return (
     <div className="flex flex-col gap-8">
