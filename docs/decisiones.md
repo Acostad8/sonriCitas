@@ -42,6 +42,20 @@ Registro de decisiones tomadas autónomamente por el agente cuando el plan no es
 - **Razón:** Los `ENUM` de Postgres son rígidos: agregar/quitar valores requiere `ALTER TYPE`, no se pueden eliminar elementos en producción sin gimnasia. `text + CHECK` se ajusta con un simple `ALTER TABLE`.
 - **Impacto:** Misma seguridad de tipos; mayor flexibilidad para añadir estados futuros como `Reprogramada` o `EnSala`.
 
+## 2026-06-30 — Hardening tras advisors Supabase
+
+- **Decisión:** Migración `0007_security_hardening.sql` que (a) fija `search_path` en `set_updated_at` y `slots_disponibles`, (b) revoca `EXECUTE` sobre las trigger functions (`handle_new_user`, `handle_new_paciente`, `log_cita_change`, `set_updated_at`) a todos los roles cliente, (c) revoca `EXECUTE` de los helpers de rol (`current_rol`, `is_admin`, `is_staff`) al rol `anon`.
+- **Razón:** `supabase get_advisors` marcó 16 warnings de `SECURITY DEFINER` y de `search_path` mutable. Las trigger functions nunca deben ser llamadas vía RPC; los helpers de rol se evalúan dentro de policies (no necesitan estar expuestos a anon).
+- **Decisión secundaria:** `btree_gist` se mantiene en `public` (warning `extension_in_public`). Moverlo a `extensions` requiere recrear los índices GiST y aún no aporta valor.
+
+## 2026-06-30 — Proyecto Supabase aprovisionado
+
+- **Proyecto:** `sonricitas` (ref `nikhkwsgvkmifrsvhwdv`, región `us-east-1`).
+- **URL pública:** `https://nikhkwsgvkmifrsvhwdv.supabase.co`.
+- **Claves:** `anon` (legacy) y `sb_publishable_vs_...` (modern) cargadas en `.env.local`. `service_role` no se exporta por MCP y debe pegarse manualmente desde Settings → API.
+- **Estado migraciones:** 7 aplicadas (`profiles_and_auth`, `catalog`, `empleados`, `pacientes`, `citas_and_overlap`, `clinical_and_audit`, `security_hardening`).
+- **Seed:** `sedes (2)`, `sillones (3)`, `servicios (6)` cargados.
+
 ## 2026-06-30 — Tests anti-traslape: `vitest` + `pg` contra Postgres local
 
 - **Decisión:** Los tests del constraint se escriben con Vitest disparando inserciones concurrentes vía `pg` contra una BD Postgres local (variable `TEST_DATABASE_URL`). No se mockea.
