@@ -37,3 +37,6 @@ supabase/.env
 # Claude Code local
 .claude/
 
+# TypeScript build cache
+*.tsbuildinfo
+
