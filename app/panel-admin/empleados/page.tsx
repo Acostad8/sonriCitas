@@ -1,8 +1,21 @@
 import Link from "next/link";
+import { UserPlus, Users, Pencil } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { NuevoEmpleadoForm } from "./nuevo-form";
+import { PageHeader } from "@/components/ui/page-header";
+import { Card, CardHeader, CardBody } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Table, THead, TH, TBody, TD } from "@/components/ui/table";
+import { Badge, type BadgeVariant } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
+
+const estadoVariant: Record<string, BadgeVariant> = {
+  activo: "success",
+  vacaciones: "info",
+  licencia: "warning",
+  retirado: "neutral"
+};
 
 export default async function EmpleadosPage() {
   const supabase = createClient();
@@ -16,70 +29,71 @@ export default async function EmpleadosPage() {
   ]);
 
   return (
-    <div className="flex flex-col gap-8">
-      <section className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Empleados</h1>
-          <p className="text-sm text-slate-600">
-            Gestión de odontólogos, auxiliares, recepción y administración.
-          </p>
-        </div>
-      </section>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Empleados"
+        description="Gestión de odontólogos, auxiliares, recepción y administración."
+      />
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">Crear empleado</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Crea cuenta + perfil + ficha de empleado. Requiere SUPABASE_SERVICE_ROLE_KEY en el servidor.
-        </p>
-        <NuevoEmpleadoForm sedes={sedes ?? []} />
-      </section>
+      <Card>
+        <CardHeader
+          icon={<UserPlus size={18} aria-hidden />}
+          title="Crear empleado"
+          description="Crea cuenta, perfil y ficha de empleado en un solo paso."
+        />
+        <CardBody>
+          <NuevoEmpleadoForm sedes={sedes ?? []} />
+        </CardBody>
+      </Card>
 
       <section>
         <h2 className="mb-3 text-lg font-semibold text-slate-900">
-          Plantel actual ({empleados?.length ?? 0})
+          Plantel actual{" "}
+          <span className="text-sm font-normal text-slate-500">
+            ({empleados?.length ?? 0})
+          </span>
         </h2>
         {empleados && empleados.length > 0 ? (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-4 py-2">Nombre</th>
-                  <th className="px-4 py-2">Cargo</th>
-                  <th className="px-4 py-2">Especialidad</th>
-                  <th className="px-4 py-2">Sede</th>
-                  <th className="px-4 py-2">Estado</th>
-                  <th className="px-4 py-2">Acciones</th>
+          <Table>
+            <THead>
+              <tr>
+                <TH>Nombre</TH>
+                <TH>Cargo</TH>
+                <TH>Especialidad</TH>
+                <TH>Sede</TH>
+                <TH>Estado</TH>
+                <TH>Acciones</TH>
+              </tr>
+            </THead>
+            <TBody>
+              {empleados.map((e: any) => (
+                <tr key={e.id} className="hover:bg-slate-50">
+                  <TD className="font-medium text-slate-900">{e.profile?.nombre}</TD>
+                  <TD className="capitalize">{e.cargo}</TD>
+                  <TD>{e.especialidad ?? "—"}</TD>
+                  <TD>{e.sede?.nombre ?? "—"}</TD>
+                  <TD>
+                    <Badge variant={estadoVariant[e.estado] ?? "neutral"}>{e.estado}</Badge>
+                  </TD>
+                  <TD>
+                    <Link
+                      href={`/panel-admin/empleados/${e.id}`}
+                      className="inline-flex items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 hover:underline"
+                    >
+                      <Pencil size={14} aria-hidden />
+                      Editar
+                    </Link>
+                  </TD>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {empleados.map((e: any) => (
-                  <tr key={e.id}>
-                    <td className="px-4 py-2 font-medium text-slate-900">{e.profile?.nombre}</td>
-                    <td className="px-4 py-2">{e.cargo}</td>
-                    <td className="px-4 py-2">{e.especialidad ?? "-"}</td>
-                    <td className="px-4 py-2">{e.sede?.nombre ?? "-"}</td>
-                    <td className="px-4 py-2">
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
-                        {e.estado}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2">
-                      <Link
-                        href={`/panel-admin/empleados/${e.id}`}
-                        className="text-brand hover:underline"
-                      >
-                        Editar
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </TBody>
+          </Table>
         ) : (
-          <p className="rounded-md border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
-            Aún no hay empleados registrados.
-          </p>
+          <EmptyState
+            icon={<Users size={24} aria-hidden />}
+            title="Aún no hay empleados registrados"
+            description="Usa el formulario de arriba para crear el primer empleado."
+          />
         )}
       </section>
     </div>

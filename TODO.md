@@ -53,6 +53,12 @@ Fuente de verdad de tareas. Marcar `[x]` al completar.
 - [x] Smoke test del constraint ejecutado en Supabase real → PASS
 - [x] `RESUMEN_SESION.md` final
 
+### Sprint 6 — Rediseño UI (2026-07-07)
+- [x] Sidebar modular panel-admin (Agenda, Pacientes, Empleados, Servicios, Sedes) responsive
+- [x] Paleta teal salud (token `brand` remapeado) + lucide-react + primitivas `components/ui/`
+- [x] Páginas nuevas: listado pacientes (con búsqueda), servicios, sedes+sillones
+- [x] Restyle agenda, empleados, portal paciente, landing y layout público
+
 ## Backlog — pendiente Fase 2 (no esta sesión)
 - Programar Edge Function `notif-cita` con `pg_cron` o Supabase Cron
 - Conseguir `SUPABASE_SERVICE_ROLE_KEY` y pegarla en `.env.local` (alta empleado lo necesita)

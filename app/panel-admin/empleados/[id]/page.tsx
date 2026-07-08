@@ -59,7 +59,7 @@ export default async function EmpleadoDetallePage({
         </div>
       </header>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
         <h2 className="text-lg font-semibold text-slate-900">Datos básicos</h2>
         <form action={actualizarEmpleadoAction} className="mt-4 grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="id" value={empleado.id} />
@@ -90,7 +90,7 @@ export default async function EmpleadoDetallePage({
         </form>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
         <h2 className="text-lg font-semibold text-slate-900">Horario semanal</h2>
 
         <form action={agregarHorarioAction} className="mt-4 flex flex-wrap items-end gap-3">
@@ -133,7 +133,7 @@ export default async function EmpleadoDetallePage({
         </ul>
       </section>
 
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
         <h2 className="text-lg font-semibold text-slate-900">Servicios que atiende</h2>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {(servicios ?? []).map((s) => {

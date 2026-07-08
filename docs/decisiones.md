@@ -61,3 +61,10 @@ Registro de decisiones tomadas autónomamente por el agente cuando el plan no es
 - **Decisión:** Los tests del constraint se escriben con Vitest disparando inserciones concurrentes vía `pg` contra una BD Postgres local (variable `TEST_DATABASE_URL`). No se mockea.
 - **Razón:** El constraint es lo único que debe garantizar la no-superposición. Mockear lo invalida. El test exige Postgres con la extensión `btree_gist`; se documenta cómo arrancarlo con `docker run`.
 - **Impacto:** El CI necesitará un servicio Postgres. Por ahora los tests se ejecutan localmente.
+
+## 2026-07-07 — Rediseño UI: sidebar modular + paleta teal salud
+
+- **Decisión:** Panel admin pasa de top-nav a sidebar oscuro (slate-900) con módulos: Agenda, Pacientes, Empleados, Servicios, Sedes. Se crean páginas de listado para pacientes, servicios y sedes (solo lectura; escritura sigue vía dashboard/seed hasta que se pida CRUD). Paleta `brand` se remapea de sky (#0ea5e9) a teal (#0f766e, escala 50–900) — tono confianza/salud recomendado para clínicas. Iconos con `lucide-react` (nada de emojis). Primitivas propias en `components/ui/` (Card, Badge, Table, EmptyState, PageHeader), convención shadcn-friendly.
+- **Razón:** Solicitud del usuario ("interfaz por módulos en sidebar"). Se remapeó el token `brand` en vez de renombrar clases para que todas las vistas existentes hereden la paleta sin tocar cada archivo.
+- **Impacto:** `tailwind.config.ts` con escala brand completa + accent azul; `globals.css` con focus-visible ring global y prefers-reduced-motion. Sidebar responsive: drawer en móvil (<lg), fijo en escritorio.
+- **Reversibilidad:** Alta — layout y sidebar son componentes aislados.
