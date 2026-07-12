@@ -68,3 +68,11 @@ Registro de decisiones tomadas autónomamente por el agente cuando el plan no es
 - **Razón:** Solicitud del usuario ("interfaz por módulos en sidebar"). Se remapeó el token `brand` en vez de renombrar clases para que todas las vistas existentes hereden la paleta sin tocar cada archivo.
 - **Impacto:** `tailwind.config.ts` con escala brand completa + accent azul; `globals.css` con focus-visible ring global y prefers-reduced-motion. Sidebar responsive: drawer en móvil (<lg), fijo en escritorio.
 - **Reversibilidad:** Alta — layout y sidebar son componentes aislados.
+
+## 2026-07-08 — RLS: pacientes pueden leer perfiles de empleados
+
+- **Decisión:** Nueva política `profiles_select_empleado` (migración `20260708000010`): cualquier usuario autenticado puede hacer SELECT de un `profile` si existe un `empleado` con ese `profile_id`.
+- **Razón:** El portal del paciente (`/portal-paciente/reservar`) hace join `servicios_empleado → empleados → profiles!inner(nombre)`. La política original (`profiles_select_own`: solo perfil propio o staff) vaciaba el join para pacientes → dropdown "Sin profesionales" aunque hubiera odontólogos con servicios asignados. El nombre del profesional es información pública dentro de la app.
+- **Alternativas:** (a) vista pública `profesionales_publicos` con security definer, (b) exponer `nombre` duplicado en tabla `empleados`. Se descarta (a) por complejidad innecesaria y (b) por desnormalizar.
+- **Impacto:** Aplicada en remoto vía MCP. Solo expone perfiles de empleados, no de otros pacientes.
+- **Nota operativa:** El síntoma también requería datos: `servicios_empleado` y `horarios_empleado` estaban vacíos. El admin debe asignar servicios y horario a cada odontólogo en `/panel-admin/empleados/[id]`.
